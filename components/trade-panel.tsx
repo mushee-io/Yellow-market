@@ -11,8 +11,39 @@ import {
 } from 'wagmi';
 import { polygon } from 'wagmi/chains';
 
-import { ERC20_ABI, PREDICTION_MARKET_ABI, USDC_ADDRESS, ZERO_ADDRESS } from '@/lib/contracts';
+import {
+  ERC20_ABI,
+  PREDICTION_MARKET_ABI,
+  USDC_ADDRESS,
+  ZERO_ADDRESS,
+} from '@/lib/contracts';
 import { cn } from '@/lib/utils';
+
+function getErrorMessage(error: unknown): string | null {
+  if (!error) return null;
+
+  if (typeof error === 'object' && error !== null) {
+    const maybeError = error as {
+      shortMessage?: string;
+      message?: string;
+      cause?: unknown;
+    };
+
+    if (typeof maybeError.shortMessage === 'string') return maybeError.shortMessage;
+    if (typeof maybeError.message === 'string') return maybeError.message;
+
+    if (
+      typeof maybeError.cause === 'object' &&
+      maybeError.cause !== null &&
+      'message' in maybeError.cause &&
+      typeof (maybeError.cause as { message?: string }).message === 'string'
+    ) {
+      return (maybeError.cause as { message?: string }).message || null;
+    }
+  }
+
+  return 'Transaction failed';
+}
 
 export function TradePanel({ marketAddress }: { marketAddress: `0x${string}` }) {
   const { address, isConnected } = useAccount();
@@ -188,6 +219,7 @@ export function TradePanel({ marketAddress }: { marketAddress: `0x${string}` }) 
       setMessage('Switch wallet to Polygon mainnet first.');
       return;
     }
+
     setMessage('Submitting claim transaction...');
     writeClaim({
       abi: PREDICTION_MARKET_ABI,
@@ -198,9 +230,9 @@ export function TradePanel({ marketAddress }: { marketAddress: `0x${string}` }) 
   };
 
   const statusMessage =
-    approveError?.shortMessage ||
-    betError?.shortMessage ||
-    claimError?.shortMessage ||
+    getErrorMessage(approveError) ||
+    getErrorMessage(betError) ||
+    getErrorMessage(claimError) ||
     (wrongNetwork
       ? 'Switch your wallet to Polygon mainnet to trade this market.'
       : message);
@@ -221,18 +253,23 @@ export function TradePanel({ marketAddress }: { marketAddress: `0x${string}` }) 
           onClick={() => setSide('yes')}
           className={cn(
             'rounded-2xl px-4 py-5 text-left transition',
-            side === 'yes' ? 'bg-yellow text-black' : 'border border-white/10 bg-white/5 text-white'
+            side === 'yes'
+              ? 'bg-yellow text-black'
+              : 'border border-white/10 bg-white/5 text-white'
           )}
         >
           <div className="text-xs uppercase tracking-[0.18em]">Buy yes</div>
           <div className="mt-2 text-3xl font-semibold">YES</div>
         </button>
+
         <button
           type="button"
           onClick={() => setSide('no')}
           className={cn(
             'rounded-2xl px-4 py-5 text-left transition',
-            side === 'no' ? 'bg-yellow text-black' : 'border border-white/10 bg-white/5 text-white'
+            side === 'no'
+              ? 'bg-yellow text-black'
+              : 'border border-white/10 bg-white/5 text-white'
           )}
         >
           <div className="text-xs uppercase tracking-[0.18em]">Buy no</div>
@@ -252,14 +289,17 @@ export function TradePanel({ marketAddress }: { marketAddress: `0x${string}` }) 
         <span>Recommended min</span>
         <span>0.1 USDC</span>
       </div>
+
       <div className="mt-1 flex items-center justify-between text-sm text-white/50">
         <span>Your balance</span>
         <span>{balance ? Number(formatUnits(balance, 6)).toFixed(4) : '—'} USDC</span>
       </div>
+
       <div className="mt-1 flex items-center justify-between text-sm text-white/50">
         <span>Your YES stake</span>
         <span>{yesStakeFormatted} USDC</span>
       </div>
+
       <div className="mt-1 flex items-center justify-between text-sm text-white/50">
         <span>Your NO stake</span>
         <span>{noStakeFormatted} USDC</span>
