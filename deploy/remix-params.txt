@@ -1,0 +1,17 @@
+Polygon mainnet native USDC constructor arg for MarketFactory:
+0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359
+
+Resolver/admin address for both demo markets:
+0xD39De9c7A852252863F5f9C1FA32E97472230fd4
+
+Suggested createMarket calls:
+
+1)
+question: Will BTC hit $150,000 before Dec 31, 2026?
+endTime: 1798675199
+resolver: 0xD39De9c7A852252863F5f9C1FA32E97472230fd4
+
+2)
+question: Will Yellow hit $1?
+endTime: 1798675199
+resolver: 0xD39De9c7A852252863F5f9C1FA32E97472230fd4

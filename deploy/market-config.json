@@ -1,0 +1,16 @@
+{
+  "network": "polygon-mainnet",
+  "nativeUsdc": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+  "resolver": "0xD39De9c7A852252863F5f9C1FA32E97472230fd4",
+  "minimumBetUsdc": "0.1",
+  "markets": [
+    {
+      "question": "Will BTC hit $150,000 before Dec 31, 2026?",
+      "endTimeUnix": 1798675199
+    },
+    {
+      "question": "Will Yellow hit $1?",
+      "endTimeUnix": 1798675199
+    }
+  ]
+}
